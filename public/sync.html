@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sincronizar letra</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#140505;color:#fff;font:15px system-ui,sans-serif;padding:20px;max-width:1100px;margin:auto}
+h1{font:400 2rem Impact,sans-serif;letter-spacing:.05em;background:#e60012;display:inline-block;padding:2px 18px;transform:skewX(-10deg)}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.box{background:#1f0a0a;border-left:5px solid #e60012;padding:14px;display:grid;gap:10px}
+video{width:100%;background:#000}textarea,input,select{width:100%;background:#0d0d0d;color:#fff;border:1px solid #555;padding:8px;font:inherit}
+textarea{min-height:230px;font-family:ui-monospace,monospace}
+button{background:#fff;color:#000;border:0;padding:10px 16px;font:700 .95rem system-ui;cursor:pointer}button.r{background:#e60012;color:#fff}button:hover{outline:2px solid #e60012}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto;width:auto}.row input{width:90px}
+#next{font:400 1.5rem Impact,sans-serif;min-height:3.2rem;color:#ffd5d8}small{opacity:.7}
+</style></head><body>
+<h1>SINCRONIZAR LETRA</h1>
+<p><small>Abre esta página en <b>/sync.html</b> mientras corre <code>npm run dev</code>. Todo ocurre en tu navegador: nada se sube a ningún lado.</small></p>
+<div class="grid">
+ <div class="box">
+  <b>1 · Tu video o audio</b>
+  <div class="row"><input id="src" style="width:260px" value="/video/cancion1.mp4"><button onclick="loadSrc()">Cargar</button>
+   <select id="rate" onchange="v.playbackRate=+this.value"><option value="1">Velocidad 1x</option><option value="0.75">0.75x</option><option value="0.5">0.5x</option></select></div>
+  <video id="v" controls playsinline></video>
+  <b>2 · Pega la letra (una línea por verso)</b>
+  <textarea id="ly" placeholder="Pega aquí tu letra..."></textarea>
+ </div>
+ <div class="box">
+  <b>3 · Opción rápida: estimar solo</b>
+  <div class="row"><small>Empieza en</small><input id="t0" type="number" value="10" step="0.5"><small>s · termina en</small><input id="t1" type="number" placeholder="fin" step="0.5"><button onclick="auto()">Estimar</button></div>
+  <small>Reparte las líneas según su largo. Sirve de base; luego afínala con el modo manual o con lyricsOffset.</small>
+  <b>4 · Preciso: marca tú el momento de cada línea</b>
+  <div class="row"><button class="r" onclick="startSync()">▶ Empezar</button><button class="r" onclick="mark()">MARCAR (Espacio)</button><button onclick="undo()">↩ Deshacer (Z)</button></div>
+  <div id="next">—</div>
+  <b>5 · Resultado (.lrc)</b>
+  <textarea id="out" readonly></textarea>
+  <div class="row"><button onclick="navigator.clipboard.writeText(out.value)">Copiar</button><button onclick="dl()">Descargar cancion1.lrc</button></div>
+  <small>Guárdalo en <code>public/lyrics/cancion1.lrc</code> y pon <code>lrc: '/lyrics/cancion1.lrc'</code> en config.ts.</small>
+ </div>
+</div>
+<script>
+const $=i=>document.getElementById(i),v=$('v'),out=$('out');let L=[],S=[],k=0,syncing=false;
+const lines=()=>$('ly').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const fmt=t=>{const m=Math.floor(t/60),s=(t%60).toFixed(2).padStart(5,'0');return`[${String(m).padStart(2,'0')}:${s}]`};
+function loadSrc(){v.src=$('src').value;v.load()}loadSrc();
+v.onloadedmetadata=()=>{if(!$('t1').value)$('t1').value=Math.max(0,v.duration-5).toFixed(1)};
+function render(){out.value=L.map((l,i)=>S[i]!=null?fmt(S[i])+l:'').filter(Boolean).join('\n');
+ $('next').textContent=syncing?(k<L.length?'Siguiente: '+L[k]:'✔ Listo. Copia o descarga el resultado'):'—'}
+function auto(){L=lines();const a=+$('t0').value,b=+$('t1').value||v.duration;const w=L.map(l=>l.length+10),T=w.reduce((x,y)=>x+y,0);let c=0;
+ S=L.map((l,i)=>{const t=a+(b-a)*c/T;c+=w[i];return t});syncing=false;render()}
+function startSync(){L=lines();if(!L.length)return alert('Pega la letra primero');S=[];k=0;syncing=true;v.currentTime=0;v.play();render()}
+function mark(){if(!syncing||k>=L.length)return;S[k]=v.currentTime;k++;render()}
+function undo(){if(!syncing||!k)return;k--;S[k]=null;v.currentTime=Math.max(0,(S[k-1]??0)-.5);render()}
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.value],{type:'text/plain'}));a.download='cancion1.lrc';a.click()}
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;
+ if(e.code==='Space'||e.code==='Enter'){e.preventDefault();mark()}if(e.key==='z'||e.key==='Z')undo()});
+</script></body></html>
