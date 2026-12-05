@@ -2,6 +2,8 @@ import { ref } from 'vue'
 const bgm = new Audio('/audio/background.mp3')
 bgm.loop = true
 bgm.volume = 0
+bgm.preload = 'auto'   // start downloading the music while Ale is still on the Gate screen
+bgm.load()
 export const bgmOn = ref(false)
 let raf = 0
 function fade(to: number, done?: () => void) {
@@ -21,7 +23,10 @@ export function sfx(vol = 0.5) {
 export function playSound(src: string, vol = 0.8) {
   const a = new Audio(src); a.volume = vol; a.play().catch(() => {})
 }
-export function bgmPlay() { bgm.play().then(() => { bgmOn.value = true; fade(0.4) }).catch(() => {}) }
+export function bgmPlay() {
+  bgmOn.value = true   // show ON right away (the file may still be loading on a slow connection)
+  bgm.play().then(() => fade(0.4)).catch(() => { bgmOn.value = false })
+}
 export function bgmPause() { bgmOn.value = false; fade(0, () => bgm.pause()) }
 export const bgmToggle = () => (bgmOn.value ? bgmPause() : bgmPlay())
 
@@ -67,6 +72,15 @@ export function kissSfx() {
 /** starts downloading videos in the background (so the song starts fast when Ale opens Music) */
 const warm: HTMLVideoElement[] = []
 export function warmVideos(srcs: string[]) {
+  // let the Persona music finish downloading first, so they don't fight for the connection
+  if (bgm.readyState < 4) {
+    const t = window.setTimeout(() => warmNow(srcs), 8000)
+    bgm.addEventListener('canplaythrough', () => { clearTimeout(t); warmNow(srcs) }, { once: true })
+    return
+  }
+  warmNow(srcs)
+}
+function warmNow(srcs: string[]) {
   for (const src of srcs) {
     if (!src || warm.some((v) => v.dataset.s === src)) continue
     const v = document.createElement('video')
