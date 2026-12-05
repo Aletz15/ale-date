@@ -63,3 +63,14 @@ export function kissSfx() {
   const c = ac(); if (!c) return
   smooch(c, 0.6, 0.55); smooch(c, 1.35, 0.38)
 }
+
+/** starts downloading videos in the background (so the song starts fast when Ale opens Music) */
+const warm: HTMLVideoElement[] = []
+export function warmVideos(srcs: string[]) {
+  for (const src of srcs) {
+    if (!src || warm.some((v) => v.dataset.s === src)) continue
+    const v = document.createElement('video')
+    v.preload = 'auto'; v.muted = true; v.dataset.s = src; v.src = src
+    warm.push(v)
+  }
+}

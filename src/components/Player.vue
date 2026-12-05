@@ -16,6 +16,7 @@ const shuffle = ref(false)
 const liked = ref(false)
 const muted = ref(false)
 const seeking = ref(false)
+const buffering = ref(false)   // video is waiting for data
 const vid = ref<HTMLVideoElement | null>(null)
 const tv = ref<HTMLElement | null>(null)
 const song = computed(() => songs[cur.value])
@@ -39,7 +40,7 @@ function load(i: number) {
   if (m) { m.pause(); m.onended = null; m.onloadedmetadata = null; m = null }
   const s = song.value, v = vid.value
   if (v) { v.pause(); v.onerror = null; v.removeAttribute('src'); v.load() }
-  if (s.video && v) { v.onerror = () => { vidOk.value = false; m = null }; v.src = s.video; bind(v) }
+  if (s.video && v) { v.onerror = () => { vidOk.value = false; m = null }; v.src = s.video; bind(v); v.onwaiting = () => (buffering.value = true); v.onplaying = v.oncanplay = () => (buffering.value = false) }
   else if (s.src) bind(new Audio(s.src))
 }
 function ended() {
@@ -56,10 +57,11 @@ function mute() { muted.value = !muted.value; if (m) m.muted = muted.value }
 function play() {
   if (bgmOn.value) { wasOn = true; bgmPause() }
   playing.value = true
+  if (m && m.readyState < 3) buffering.value = true
   m?.play().catch(() => {})
   clearInterval(timer); last = performance.now(); timer = window.setInterval(tick, 80)
 }
-function pause() { playing.value = false; m?.pause(); clearInterval(timer) }
+function pause() { playing.value = false; buffering.value = false; m?.pause(); clearInterval(timer) }
 const toggle = () => (playing.value ? pause() : play())
 function go(i: number, auto = false) { const was = playing.value || auto; load(i); if (was) play() }
 function seekTo(e: PointerEvent, el: HTMLElement) {
@@ -97,7 +99,8 @@ onUnmounted(() => { clearInterval(timer); m?.pause(); vid.value?.pause(); window
 
         <div class="art">
           <div class="tv" ref="tv">
-            <video v-show="hasVideo" ref="vid" poster="/img/cover.webp" playsinline webkit-playsinline preload="metadata" @click="toggle"></video>
+            <video v-show="hasVideo" ref="vid" poster="/img/cover.webp" playsinline webkit-playsinline preload="auto" @click="toggle"></video>
+            <div v-if="buffering && playing" class="buf lbl">LOADING…</div>
             <div v-if="!hasVideo" class="ph"><img src="/img/mainf.webp" alt=""><div class="emoji">{{ song.emoji }}</div></div>
             <button v-if="!playing" class="big" @click="toggle" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
             <button class="fs" @click="fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
@@ -175,6 +178,8 @@ onUnmounted(() => { clearInterval(timer); m?.pause(); vid.value?.pause(); window
 
 .art{border-radius:12px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55);background:#000}
 .tv{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.buf{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:1.05rem;letter-spacing:.25em;pointer-events:none;animation:blink 1s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.45}}
 .tv video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .ph{position:absolute;inset:0;display:grid;place-items:center;background:var(--red)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:.85}

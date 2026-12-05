@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, watchEffect } from 'vue'
-import { sfx, bgmPlay, bgmToggle, bgmOn } from './audio'
+import { ref, computed, watchEffect, watch } from 'vue'
+import { sfx, bgmPlay, bgmToggle, bgmOn, warmVideos } from './audio'
+import { config } from './config'
 import Gate from './components/Gate.vue'
 import Menu from './components/Menu.vue'
 import Dialogue from './components/Dialogue.vue'
@@ -21,6 +22,7 @@ const bgSrc = computed(() => bgMap[scene.value] ?? '/video/main1.mp4')
 const showBg = computed(() => !failed.value.includes(bgSrc.value))
 function bgErr(e: Event) { const src = (e.target as HTMLVideoElement).getAttribute('src'); if (src && !failed.value.includes(src)) failed.value.push(src) }
 watchEffect(() => { document.body.classList.toggle('has-bgv', showBg.value && !!bgMap[scene.value]); document.body.dataset.scene = scene.value })
+watch(scene, (sc) => { if (sc === 'menu') setTimeout(() => warmVideos(config.songs.map((x) => x.video ?? '')), 1500) })
 const colors = ['#0d0d0d', '#e60012', '#ffffff']
 
 function go(s: Scene) {

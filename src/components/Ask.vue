@@ -120,7 +120,7 @@ h2{font-weight:400;font-size:clamp(2.1rem,8.5vw,5.2rem);line-height:1.05;max-wid
 .hearts{font-size:.8em;margin-left:.2em}
 @media (max-width:700px){
   .ask{place-items:start center}
-  .content{padding:max(160px,calc(env(safe-area-inset-top) + 150px)) 14px 16px;gap:30px}
+  .content{padding:max(88px,calc(env(safe-area-inset-top) + 76px)) 14px 16px;gap:30px}
   h2{font-size:clamp(1.9rem,9vw,2.7rem);line-height:1.12;max-width:94vw;letter-spacing:.02em;word-spacing:.25em;-webkit-text-stroke:5px #000;text-shadow:4px 4px 0 var(--red)}
   .btns{gap:20px}
   /* the bust stays in the lower part of the screen, behind nothing important */

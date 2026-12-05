@@ -187,6 +187,6 @@ p.first{animation:shake .13s 1s 4 alternate both}
   .box{left:3vw;right:3vw;width:auto;max-width:none;bottom:max(3vh,env(safe-area-inset-bottom))}
   .boxin{padding:36px 20px 34px 12%;min-height:190px}
   .name{left:10%}
-  .count{top:64px;right:12px}
+  .count{top:76px;right:12px}
 }
 </style>

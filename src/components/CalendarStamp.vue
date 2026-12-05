@@ -30,8 +30,8 @@ const fe = config.fecha
 .wk{display:inline-block;margin-top:2px;background:#fff;color:#000;padding:3px 22px 3px 16px;font-size:clamp(1rem,1.9vw,1.5rem);line-height:1.1;transform:rotate(-5deg) translate(8px,-6px);clip-path:polygon(0 100%,4% 6%,100% 0,95% 90%);box-shadow:4px 4px 0 #000}
 .mo{display:block;width:fit-content;background:#000;color:#fff;padding:2px 16px;font-size:clamp(.85rem,1.4vw,1.1rem);transform:skewX(-12deg) translate(-4px,-2px);margin-top:4px}
 @media (max-width:700px){
-  .cal{scale:.82}
-  .cal.l{left:10px;top:max(58px,calc(env(safe-area-inset-top) + 50px))}
-  .cal.r{top:max(12px,env(safe-area-inset-top));right:62px}
+  /* phone: small and always in the top-right corner (the BACK button lives on the left) */
+  .cal{scale:.6}
+  .cal.l,.cal.r{left:auto;right:40px;top:max(6px,env(safe-area-inset-top));transform-origin:right top}
 }
 </style>
