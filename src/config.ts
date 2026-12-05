@@ -13,7 +13,7 @@ export const config = {
   // video: '/video/cancion1.mp4' (in public/video) plays with picture and sound.
   // src: '/audio/cancion1.mp3' (in public/audio). Empty = playback is only simulated.
   songs: [
-    { titulo: 'FROM THE START', artista: 'GOODKID', dur: 215, emoji: '💘', src: '', video: '/video/cancion1.mp4', nota: 'This song says it better than I do.' },
+    { titulo: 'FROM THE START', artista: 'GOODKID', dur: 215, emoji: '💘', src: '', video: '/video/cancion2.mp4', nota: 'This song says it better than I do.' },
   ],
 
   // skills: fx 'sleep' plays a video, fx 'kiss' = cut-in between two party members (to = their index in party), emoji = callout when pressed.
